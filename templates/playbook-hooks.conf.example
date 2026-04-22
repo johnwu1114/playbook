@@ -1,0 +1,44 @@
+# Playbook hooks override — data-only format.
+#
+# Copy to `.claude/playbook-hooks.conf` in your project root and commit it
+# (team-shared settings). If a setting should be personal, don't commit.
+#
+# This file is PARSED, not sourced — no shell expansion, no command execution.
+# Only the whitelisted keys below are read. A branch that edits this file can
+# tighten/loosen pattern rules or flip a flag, but cannot inject shell code.
+#
+# Format:
+#   KEY=value            → scalar
+#   KEY[]=value          → array (repeat line to add more items)
+#   # ...                → comment
+
+# --- secret-guard.sh ---
+# Additional sensitive path patterns (ERE). Appended to built-ins.
+# SECRET_PATH_EXTRA[]=secrets/.*\.ya?ml$
+# SECRET_PATH_EXTRA[]=\.gpg$
+
+# Extra secret content patterns (ERE). Careful: false positives block writes.
+# SECRET_CONTENT_EXTRA[]=MY_VAULT_TOKEN[[:space:]]*=[[:space:]]*[A-Za-z0-9]{20,}
+
+# --- dangerous-bash.sh ---
+# Extra forbidden command patterns (ERE, case-insensitive regex layer).
+# DANGEROUS_EXTRA[]=kubectl[[:space:]]+delete[[:space:]]+namespace[[:space:]]+prod
+# DANGEROUS_EXTRA[]=terraform[[:space:]]+destroy
+# DANGEROUS_EXTRA[]=aws[[:space:]]+s3[[:space:]]+rb
+
+# --- auto-format.sh ---
+# Disable the formatter hook entirely.
+# AUTO_FORMAT_DISABLED=1
+
+# --- pre-commit-test.sh ---
+# Opt-in flag. When set to 1, the hook auto-detects the test command from
+# project layout (package.json → npm test, pyproject/pytest.ini → pytest,
+# go.mod → go test, *.csproj → dotnet test) and blocks commits on failure.
+# Unknown layouts are a silent skip. The command itself is hard-coded in the
+# hook script (not read from here) — a malicious branch can only flip this
+# flag, not inject a command.
+# PRECOMMIT_TEST_ENABLED=1
+
+# --- migration-warn.sh ---
+# Extra migration-like path patterns (ERE).
+# MIGRATION_EXTRA[]=infra/sql/migrations/
